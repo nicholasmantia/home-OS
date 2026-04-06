@@ -7,6 +7,13 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Locations } from './collections/Locations'
+import { Assets } from './collections/Assets'
+import { Items } from './collections/Items'
+import { Chores } from './collections/Chores'
+import { MaintenanceTasks } from './collections/MaintenanceTasks'
+import { ShoppingList } from './collections/ShoppingList'
+import { HouseSettings } from './globals/HouseSettings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -17,8 +24,16 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      views: {
+        dashboard: {
+          Component: '/components/Dashboard',
+        },
+      },
+    },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Locations, Assets, Items, Chores, MaintenanceTasks, ShoppingList],
+  globals: [HouseSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

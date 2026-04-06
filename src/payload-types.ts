@@ -69,6 +69,12 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    locations: Location;
+    assets: Asset;
+    items: Item;
+    chores: Chore;
+    'maintenance-tasks': MaintenanceTask;
+    'shopping-list': ShoppingList;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,17 +84,27 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    locations: LocationsSelect<false> | LocationsSelect<true>;
+    assets: AssetsSelect<false> | AssetsSelect<true>;
+    items: ItemsSelect<false> | ItemsSelect<true>;
+    chores: ChoresSelect<false> | ChoresSelect<true>;
+    'maintenance-tasks': MaintenanceTasksSelect<false> | MaintenanceTasksSelect<true>;
+    'shopping-list': ShoppingListSelect<false> | ShoppingListSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'house-settings': HouseSetting;
+  };
+  globalsSelect: {
+    'house-settings': HouseSettingsSelect<false> | HouseSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -122,7 +138,10 @@ export interface UserAuthOperations {
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
+  name: string;
+  role: 'admin' | 'member';
+  avatar?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -147,7 +166,7 @@ export interface User {
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
+  id: number;
   alt: string;
   updatedAt: string;
   createdAt: string;
@@ -163,10 +182,196 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "locations".
+ */
+export interface Location {
+  id: number;
+  name: string;
+  type: 'room' | 'closet' | 'shelf' | 'bin' | 'drawer' | 'cabinet' | 'outdoor';
+  parentLocation?: (number | null) | Location;
+  notes?: string | null;
+  /**
+   * Optional short printed label, e.g. GAR-A-02
+   */
+  labelCode?: string | null;
+  /**
+   * Auto-computed full path, e.g. Kitchen > Pantry > Top Shelf
+   */
+  fullLocationPath?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "assets".
+ */
+export interface Asset {
+  id: number;
+  name: string;
+  type: 'appliance' | 'home-system' | 'tool' | 'vehicle' | 'outdoor-equipment' | 'other';
+  location?: (number | null) | Location;
+  brand?: string | null;
+  model?: string | null;
+  serialNumber?: string | null;
+  purchaseDate?: string | null;
+  warrantyExpiration?: string | null;
+  manuals?: (number | Media)[] | null;
+  photos?: (number | Media)[] | null;
+  maintenanceIntervalDays?: number | null;
+  lastServiceDate?: string | null;
+  nextServiceDate?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "items".
+ */
+export interface Item {
+  id: number;
+  name: string;
+  /**
+   * Alternative names, nicknames, or brand names for easier searching.
+   */
+  aliases?:
+    | {
+        alias: string;
+        id?: string | null;
+      }[]
+    | null;
+  category:
+    | 'tool'
+    | 'consumable'
+    | 'cleaning'
+    | 'house-supply'
+    | 'kitchen'
+    | 'seasonal'
+    | 'decor'
+    | 'hardware'
+    | 'storage'
+    | 'other';
+  subcategory?: string | null;
+  quantity: number;
+  unit?: ('count' | 'bottle' | 'box' | 'pack' | 'roll' | 'bag' | 'tube' | 'other') | null;
+  /**
+   * When quantity falls to or below this value, item becomes low stock.
+   */
+  lowStockThreshold?: number | null;
+  status?: ('in-stock' | 'low-stock' | 'out-of-stock' | 'archived') | null;
+  location?: (number | null) | Location;
+  /**
+   * e.g. Kitchen > Pantry > Top Shelf
+   */
+  fullLocationPath?: string | null;
+  /**
+   * Optional: tie this item to an asset, e.g. furnace filter for HVAC unit.
+   */
+  linkedAsset?: (number | null) | Asset;
+  brand?: string | null;
+  barcodeOrSku?: string | null;
+  replacementURL?: string | null;
+  purchaseInfo?: {
+    purchaseDate?: string | null;
+    purchasePrice?: number | null;
+    vendor?: string | null;
+  };
+  photos?: (number | Media)[] | null;
+  /**
+   * Extra metadata for consumable items.
+   */
+  consumableDetails?: {
+    /**
+     * How many to buy when restocking.
+     */
+    reorderQuantity?: number | null;
+    preferredStore?: string | null;
+    preferredBrand?: string | null;
+    /**
+     * Link to buy online.
+     */
+    reorderURL?: string | null;
+    subscribeAndSaveEligible?: boolean | null;
+    /**
+     * Non-optional — always restock.
+     */
+    mustBuy?: boolean | null;
+  };
+  notes?: string | null;
+  tags?:
+    | {
+        tag: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chores".
+ */
+export interface Chore {
+  id: number;
+  title: string;
+  area?: (number | null) | Location;
+  assignedTo?: (number | User)[] | null;
+  frequency?: {
+    type?: ('daily' | 'weekly' | 'monthly' | 'custom-days' | 'one-time') | null;
+    everyNDays?: number | null;
+  };
+  priority?: ('low' | 'medium' | 'high') | null;
+  lastCompletedAt?: string | null;
+  nextDueAt?: string | null;
+  status?: ('active' | 'paused' | 'archived') | null;
+  instructions?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maintenance-tasks".
+ */
+export interface MaintenanceTask {
+  id: number;
+  title: string;
+  asset: number | Asset;
+  taskType: 'inspection' | 'replacement' | 'cleaning' | 'service' | 'test' | 'other';
+  frequency: {
+    type: 'monthly' | 'quarterly' | 'yearly' | 'custom-days' | 'manual';
+    everyNDays?: number | null;
+  };
+  assignedTo?: (number | User)[] | null;
+  partsNeeded?: (number | Item)[] | null;
+  lastCompletedAt?: string | null;
+  nextDueAt?: string | null;
+  isCritical?: boolean | null;
+  instructions?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shopping-list".
+ */
+export interface ShoppingList {
+  id: number;
+  title: string;
+  linkedItem?: (number | null) | Item;
+  quantityNeeded?: number | null;
+  reason?: ('manual' | 'low-stock' | 'out-of-stock' | 'maintenance') | null;
+  completed?: boolean | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -183,20 +388,44 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
         relationTo: 'users';
-        value: string | User;
+        value: number | User;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'locations';
+        value: number | Location;
+      } | null)
+    | ({
+        relationTo: 'assets';
+        value: number | Asset;
+      } | null)
+    | ({
+        relationTo: 'items';
+        value: number | Item;
+      } | null)
+    | ({
+        relationTo: 'chores';
+        value: number | Chore;
+      } | null)
+    | ({
+        relationTo: 'maintenance-tasks';
+        value: number | MaintenanceTask;
+      } | null)
+    | ({
+        relationTo: 'shopping-list';
+        value: number | ShoppingList;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -206,10 +435,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -229,7 +458,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -240,6 +469,9 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  avatar?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -274,6 +506,154 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "locations_select".
+ */
+export interface LocationsSelect<T extends boolean = true> {
+  name?: T;
+  type?: T;
+  parentLocation?: T;
+  notes?: T;
+  labelCode?: T;
+  fullLocationPath?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "assets_select".
+ */
+export interface AssetsSelect<T extends boolean = true> {
+  name?: T;
+  type?: T;
+  location?: T;
+  brand?: T;
+  model?: T;
+  serialNumber?: T;
+  purchaseDate?: T;
+  warrantyExpiration?: T;
+  manuals?: T;
+  photos?: T;
+  maintenanceIntervalDays?: T;
+  lastServiceDate?: T;
+  nextServiceDate?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "items_select".
+ */
+export interface ItemsSelect<T extends boolean = true> {
+  name?: T;
+  aliases?:
+    | T
+    | {
+        alias?: T;
+        id?: T;
+      };
+  category?: T;
+  subcategory?: T;
+  quantity?: T;
+  unit?: T;
+  lowStockThreshold?: T;
+  status?: T;
+  location?: T;
+  fullLocationPath?: T;
+  linkedAsset?: T;
+  brand?: T;
+  barcodeOrSku?: T;
+  replacementURL?: T;
+  purchaseInfo?:
+    | T
+    | {
+        purchaseDate?: T;
+        purchasePrice?: T;
+        vendor?: T;
+      };
+  photos?: T;
+  consumableDetails?:
+    | T
+    | {
+        reorderQuantity?: T;
+        preferredStore?: T;
+        preferredBrand?: T;
+        reorderURL?: T;
+        subscribeAndSaveEligible?: T;
+        mustBuy?: T;
+      };
+  notes?: T;
+  tags?:
+    | T
+    | {
+        tag?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chores_select".
+ */
+export interface ChoresSelect<T extends boolean = true> {
+  title?: T;
+  area?: T;
+  assignedTo?: T;
+  frequency?:
+    | T
+    | {
+        type?: T;
+        everyNDays?: T;
+      };
+  priority?: T;
+  lastCompletedAt?: T;
+  nextDueAt?: T;
+  status?: T;
+  instructions?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maintenance-tasks_select".
+ */
+export interface MaintenanceTasksSelect<T extends boolean = true> {
+  title?: T;
+  asset?: T;
+  taskType?: T;
+  frequency?:
+    | T
+    | {
+        type?: T;
+        everyNDays?: T;
+      };
+  assignedTo?: T;
+  partsNeeded?: T;
+  lastCompletedAt?: T;
+  nextDueAt?: T;
+  isCritical?: T;
+  instructions?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shopping-list_select".
+ */
+export interface ShoppingListSelect<T extends boolean = true> {
+  title?: T;
+  linkedItem?: T;
+  quantityNeeded?: T;
+  reason?: T;
+  completed?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -314,6 +694,48 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "house-settings".
+ */
+export interface HouseSetting {
+  id: number;
+  houseName: string;
+  defaultLowStockThreshold?: number | null;
+  shoppingDefaults?: {
+    autoCreateShoppingListItems?: boolean | null;
+  };
+  dashboard?: {
+    showLowStockWidget?: boolean | null;
+    showUpcomingMaintenanceWidget?: boolean | null;
+    showChoresWidget?: boolean | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "house-settings_select".
+ */
+export interface HouseSettingsSelect<T extends boolean = true> {
+  houseName?: T;
+  defaultLowStockThreshold?: T;
+  shoppingDefaults?:
+    | T
+    | {
+        autoCreateShoppingListItems?: T;
+      };
+  dashboard?:
+    | T
+    | {
+        showLowStockWidget?: T;
+        showUpcomingMaintenanceWidget?: T;
+        showChoresWidget?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
