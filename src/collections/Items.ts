@@ -88,6 +88,31 @@ export const Items: CollectionConfig = {
       },
     },
     {
+      name: 'expiryDate',
+      type: 'date',
+      admin: {
+        condition: (_, siblingData) =>
+          ['consumable', 'cleaning', 'kitchen', 'house-supply'].includes(siblingData?.category),
+        description: 'Optional expiry or best-before date.',
+      },
+    },
+    {
+      name: 'condition',
+      type: 'select',
+      options: [
+        { label: 'New', value: 'new' },
+        { label: 'Good', value: 'good' },
+        { label: 'Fair', value: 'fair' },
+        { label: 'Poor', value: 'poor' },
+        { label: 'Needs Repair', value: 'needs-repair' },
+      ],
+      admin: {
+        condition: (_, siblingData) =>
+          ['tool', 'hardware', 'seasonal', 'storage'].includes(siblingData?.category),
+        description: 'Physical condition of this item.',
+      },
+    },
+    {
       name: 'status',
       type: 'select',
       defaultValue: 'in-stock',
@@ -101,6 +126,27 @@ export const Items: CollectionConfig = {
         { label: 'Out of Stock', value: 'out-of-stock' },
         { label: 'Archived', value: 'archived' },
       ],
+    },
+    {
+      name: 'lastRestockedAt',
+      type: 'date',
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        description: 'Set automatically when item is restocked.',
+      },
+    },
+    {
+      name: 'isFavorite',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'pinToDashboard',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar', description: 'Pin this item to the home dashboard.' },
     },
     {
       name: 'location',

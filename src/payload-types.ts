@@ -73,8 +73,11 @@ export interface Config {
     assets: Asset;
     items: Item;
     chores: Chore;
+    'chore-completions': ChoreCompletion;
     'maintenance-tasks': MaintenanceTask;
+    'maintenance-events': MaintenanceEvent;
     'shopping-list': ShoppingList;
+    'inventory-adjustments': InventoryAdjustment;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -88,8 +91,11 @@ export interface Config {
     assets: AssetsSelect<false> | AssetsSelect<true>;
     items: ItemsSelect<false> | ItemsSelect<true>;
     chores: ChoresSelect<false> | ChoresSelect<true>;
+    'chore-completions': ChoreCompletionsSelect<false> | ChoreCompletionsSelect<true>;
     'maintenance-tasks': MaintenanceTasksSelect<false> | MaintenanceTasksSelect<true>;
+    'maintenance-events': MaintenanceEventsSelect<false> | MaintenanceEventsSelect<true>;
     'shopping-list': ShoppingListSelect<false> | ShoppingListSelect<true>;
+    'inventory-adjustments': InventoryAdjustmentsSelect<false> | InventoryAdjustmentsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -194,6 +200,15 @@ export interface Location {
    * Optional short printed label, e.g. GAR-A-02
    */
   labelCode?: string | null;
+  photo?: (number | null) | Media;
+  /**
+   * Lower numbers appear first in sorted lists.
+   */
+  sortOrder?: number | null;
+  /**
+   * Inactive locations are hidden from pickers.
+   */
+  isActive?: boolean | null;
   /**
    * Auto-computed full path, e.g. Kitchen > Pantry > Top Shelf
    */
@@ -258,7 +273,24 @@ export interface Item {
    * When quantity falls to or below this value, item becomes low stock.
    */
   lowStockThreshold?: number | null;
+  /**
+   * Optional expiry or best-before date.
+   */
+  expiryDate?: string | null;
+  /**
+   * Physical condition of this item.
+   */
+  condition?: ('new' | 'good' | 'fair' | 'poor' | 'needs-repair') | null;
   status?: ('in-stock' | 'low-stock' | 'out-of-stock' | 'archived') | null;
+  /**
+   * Set automatically when item is restocked.
+   */
+  lastRestockedAt?: string | null;
+  isFavorite?: boolean | null;
+  /**
+   * Pin this item to the home dashboard.
+   */
+  pinToDashboard?: boolean | null;
   location?: (number | null) | Location;
   /**
    * e.g. Kitchen > Pantry > Top Shelf
@@ -319,12 +351,42 @@ export interface Chore {
   frequency?: {
     type?: ('daily' | 'weekly' | 'monthly' | 'custom-days' | 'one-time') | null;
     everyNDays?: number | null;
+    /**
+     * Optional: restrict to specific days of the week.
+     */
+    daysOfWeek?: ('sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat')[] | null;
   };
   priority?: ('low' | 'medium' | 'high') | null;
   lastCompletedAt?: string | null;
   nextDueAt?: string | null;
   status?: ('active' | 'paused' | 'archived') | null;
   instructions?: string | null;
+  /**
+   * Expected time to complete this chore.
+   */
+  estimatedMinutes?: number | null;
+  /**
+   * Optional point value for gamification.
+   */
+  points?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chore-completions".
+ */
+export interface ChoreCompletion {
+  id: number;
+  chore: number | Chore;
+  completedAt: string;
+  completedBy?: (number | null) | User;
+  /**
+   * Actual time spent in minutes.
+   */
+  minutesTaken?: number | null;
+  pointsEarned?: number | null;
+  notes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -346,8 +408,48 @@ export interface MaintenanceTask {
   lastCompletedAt?: string | null;
   nextDueAt?: string | null;
   isCritical?: boolean | null;
+  /**
+   * Expected cost for parts and/or labour.
+   */
+  estimatedCost?: number | null;
+  /**
+   * Preferred vendor or contractor.
+   */
+  serviceVendor?: string | null;
+  lastCompletedBy?: (number | null) | User;
   instructions?: string | null;
+  /**
+   * Notes from the most recent completion.
+   */
+  completionNotes?: string | null;
+  /**
+   * Receipts, photos, service reports.
+   */
+  attachments?: (number | Media)[] | null;
   notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maintenance-events".
+ */
+export interface MaintenanceEvent {
+  id: number;
+  task: number | MaintenanceTask;
+  completedAt: string;
+  completedBy?: (number | null) | User;
+  /**
+   * Service vendor or contractor who performed the work.
+   */
+  vendor?: string | null;
+  cost?: number | null;
+  /**
+   * Override the auto-computed next due date for this task.
+   */
+  nextDueDateOverride?: string | null;
+  completionNotes?: string | null;
+  attachments?: (number | Media)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -362,6 +464,45 @@ export interface ShoppingList {
   quantityNeeded?: number | null;
   reason?: ('manual' | 'low-stock' | 'out-of-stock' | 'maintenance') | null;
   completed?: boolean | null;
+  preferredStore?: string | null;
+  /**
+   * Store or location where this item is typically purchased.
+   */
+  linkedLocation?: (number | null) | Location;
+  /**
+   * Manual sort order within the shopping list.
+   */
+  sortOrder?: number | null;
+  /**
+   * When the item was physically purchased.
+   */
+  purchasedAt?: string | null;
+  /**
+   * Set automatically when marked as completed.
+   */
+  completedAt?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inventory-adjustments".
+ */
+export interface InventoryAdjustment {
+  id: number;
+  item: number | Item;
+  adjustedAt: string;
+  adjustedBy?: (number | null) | User;
+  /**
+   * Quantity before adjustment.
+   */
+  previousQuantity?: number | null;
+  /**
+   * Quantity after adjustment.
+   */
+  newQuantity: number;
+  reason: 'restock' | 'consume' | 'correction' | 'expiry' | 'damage' | 'other';
   notes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -415,12 +556,24 @@ export interface PayloadLockedDocument {
         value: number | Chore;
       } | null)
     | ({
+        relationTo: 'chore-completions';
+        value: number | ChoreCompletion;
+      } | null)
+    | ({
         relationTo: 'maintenance-tasks';
         value: number | MaintenanceTask;
       } | null)
     | ({
+        relationTo: 'maintenance-events';
+        value: number | MaintenanceEvent;
+      } | null)
+    | ({
         relationTo: 'shopping-list';
         value: number | ShoppingList;
+      } | null)
+    | ({
+        relationTo: 'inventory-adjustments';
+        value: number | InventoryAdjustment;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -517,6 +670,9 @@ export interface LocationsSelect<T extends boolean = true> {
   parentLocation?: T;
   notes?: T;
   labelCode?: T;
+  photo?: T;
+  sortOrder?: T;
+  isActive?: T;
   fullLocationPath?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -560,7 +716,12 @@ export interface ItemsSelect<T extends boolean = true> {
   quantity?: T;
   unit?: T;
   lowStockThreshold?: T;
+  expiryDate?: T;
+  condition?: T;
   status?: T;
+  lastRestockedAt?: T;
+  isFavorite?: T;
+  pinToDashboard?: T;
   location?: T;
   fullLocationPath?: T;
   linkedAsset?: T;
@@ -608,12 +769,29 @@ export interface ChoresSelect<T extends boolean = true> {
     | {
         type?: T;
         everyNDays?: T;
+        daysOfWeek?: T;
       };
   priority?: T;
   lastCompletedAt?: T;
   nextDueAt?: T;
   status?: T;
   instructions?: T;
+  estimatedMinutes?: T;
+  points?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chore-completions_select".
+ */
+export interface ChoreCompletionsSelect<T extends boolean = true> {
+  chore?: T;
+  completedAt?: T;
+  completedBy?: T;
+  minutesTaken?: T;
+  pointsEarned?: T;
+  notes?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -636,8 +814,29 @@ export interface MaintenanceTasksSelect<T extends boolean = true> {
   lastCompletedAt?: T;
   nextDueAt?: T;
   isCritical?: T;
+  estimatedCost?: T;
+  serviceVendor?: T;
+  lastCompletedBy?: T;
   instructions?: T;
+  completionNotes?: T;
+  attachments?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maintenance-events_select".
+ */
+export interface MaintenanceEventsSelect<T extends boolean = true> {
+  task?: T;
+  completedAt?: T;
+  completedBy?: T;
+  vendor?: T;
+  cost?: T;
+  nextDueDateOverride?: T;
+  completionNotes?: T;
+  attachments?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -651,6 +850,26 @@ export interface ShoppingListSelect<T extends boolean = true> {
   quantityNeeded?: T;
   reason?: T;
   completed?: T;
+  preferredStore?: T;
+  linkedLocation?: T;
+  sortOrder?: T;
+  purchasedAt?: T;
+  completedAt?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inventory-adjustments_select".
+ */
+export interface InventoryAdjustmentsSelect<T extends boolean = true> {
+  item?: T;
+  adjustedAt?: T;
+  adjustedBy?: T;
+  previousQuantity?: T;
+  newQuantity?: T;
+  reason?: T;
   notes?: T;
   updatedAt?: T;
   createdAt?: T;

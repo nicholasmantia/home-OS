@@ -94,8 +94,36 @@ export const MaintenanceTasks: CollectionConfig = {
       defaultValue: false,
     },
     {
+      name: 'estimatedCost',
+      type: 'number',
+      min: 0,
+      admin: { description: 'Expected cost for parts and/or labour.' },
+    },
+    {
+      name: 'serviceVendor',
+      type: 'text',
+      admin: { description: 'Preferred vendor or contractor.' },
+    },
+    {
+      name: 'lastCompletedBy',
+      type: 'relationship',
+      relationTo: 'users',
+    },
+    {
       name: 'instructions',
       type: 'textarea',
+    },
+    {
+      name: 'completionNotes',
+      type: 'textarea',
+      admin: { description: 'Notes from the most recent completion.' },
+    },
+    {
+      name: 'attachments',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      admin: { description: 'Receipts, photos, service reports.' },
     },
     {
       name: 'notes',

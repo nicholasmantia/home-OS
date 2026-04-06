@@ -11,8 +11,11 @@ import { Locations } from './collections/Locations'
 import { Assets } from './collections/Assets'
 import { Items } from './collections/Items'
 import { Chores } from './collections/Chores'
+import { ChoreCompletions } from './collections/ChoreCompletions'
 import { MaintenanceTasks } from './collections/MaintenanceTasks'
+import { MaintenanceEvents } from './collections/MaintenanceEvents'
 import { ShoppingList } from './collections/ShoppingList'
+import { InventoryAdjustments } from './collections/InventoryAdjustments'
 import { HouseSettings } from './globals/HouseSettings'
 
 const filename = fileURLToPath(import.meta.url)
@@ -32,7 +35,19 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, Locations, Assets, Items, Chores, MaintenanceTasks, ShoppingList],
+  collections: [
+    Users,
+    Media,
+    Locations,
+    Assets,
+    Items,
+    Chores,
+    ChoreCompletions,
+    MaintenanceTasks,
+    MaintenanceEvents,
+    ShoppingList,
+    InventoryAdjustments,
+  ],
   globals: [HouseSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

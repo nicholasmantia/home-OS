@@ -53,6 +53,24 @@ export const Chores: CollectionConfig = {
             condition: (_, siblingData) => siblingData?.type === 'custom-days',
           },
         },
+        {
+          name: 'daysOfWeek',
+          type: 'select',
+          hasMany: true,
+          options: [
+            { label: 'Sunday', value: 'sun' },
+            { label: 'Monday', value: 'mon' },
+            { label: 'Tuesday', value: 'tue' },
+            { label: 'Wednesday', value: 'wed' },
+            { label: 'Thursday', value: 'thu' },
+            { label: 'Friday', value: 'fri' },
+            { label: 'Saturday', value: 'sat' },
+          ],
+          admin: {
+            condition: (_, siblingData) => siblingData?.type === 'weekly',
+            description: 'Optional: restrict to specific days of the week.',
+          },
+        },
       ],
     },
     {
@@ -87,6 +105,18 @@ export const Chores: CollectionConfig = {
     {
       name: 'instructions',
       type: 'textarea',
+    },
+    {
+      name: 'estimatedMinutes',
+      type: 'number',
+      min: 1,
+      admin: { description: 'Expected time to complete this chore.' },
+    },
+    {
+      name: 'points',
+      type: 'number',
+      min: 0,
+      admin: { description: 'Optional point value for gamification.' },
     },
   ],
 }

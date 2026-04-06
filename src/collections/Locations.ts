@@ -47,6 +47,23 @@ export const Locations: CollectionConfig = {
       },
     },
     {
+      name: 'photo',
+      type: 'upload',
+      relationTo: 'media',
+    },
+    {
+      name: 'sortOrder',
+      type: 'number',
+      defaultValue: 0,
+      admin: { description: 'Lower numbers appear first in sorted lists.' },
+    },
+    {
+      name: 'isActive',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'Inactive locations are hidden from pickers.' },
+    },
+    {
       name: 'fullLocationPath',
       type: 'text',
       virtual: true,
